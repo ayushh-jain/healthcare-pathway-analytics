@@ -1,0 +1,26 @@
+[
+  {
+    "period": "2025-01",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/07/Full-CSV-data-file-Jan25-ZIP-4M-revised.zip",
+    "raw_rows": 188436,
+    "selected_rows": 12896,
+    "waiting": 7458412,
+    "sha256": "b5073b698e33df82a87798c12fc3afe6bc683b9a8c5235e46d2b64bb1245f6f3"
+  },
+  {
+    "period": "2025-02",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/07/Full-CSV-data-file-Feb25-ZIP-4M-revised.zip",
+    "raw_rows": 184340,
+    "selected_rows": 12850,
+    "waiting": 7431912,
+    "sha256": "7b3b57ac8b93f063d1f2c08e705daa42595aaae87619b88f71edf6128a115d22"
+  },
+  {
+    "period": "2025-03",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/07/Full-CSV-data-file-Mar25-ZIP-4M-revised.zip",
+    "raw_rows": 185101,
+    "selected_rows": 12857,
+    "waiting": 7449470,
+    "sha256": "9f2c5608ebfb11d6f07815346c365f536b2c15dcca5f59ccc71a98cb3ec6761c"
+  }
+]
