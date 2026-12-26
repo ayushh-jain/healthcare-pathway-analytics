@@ -5,7 +5,7 @@
 ## Business question
 Where is elective waiting-list pressure concentrated, and how did waiting-time distribution change during Q1 2025? An operations lead needs volume-weighted KPIs, a provider prioritisation list and a traceable monthly report.
 
-This independently developed, AI-assisted case study uses **public aggregate NHS England data**. It is not an NHS employer deliverable, patient-level data, or a claim of delivered operational improvements.
+This portfolio case study uses **public aggregate NHS England data**. It contains no patient-level records and makes no claim of operational improvements at an NHS employer.
 
 ![Waiting-list trends and provider priorities](overview.png)
 
@@ -42,4 +42,4 @@ NHS England [Consultant-led RTT waiting times 2024–25](https://www.england.nhs
 The extract combines commissioner × provider × treatment function × RTT part. Filter Part_2 (incomplete) and C_999 (all-treatment-function total); do not double-count specialty subtotals or Part_2A. Select one all-specialty row per provider/commissioner key, sum nonnegative week buckets, reconcile to Total All, aggregate to provider × month. Empty bucket cells are treated as zero only when the total reconciliation passes. Within 18 weeks = first 18 bins / all waiting; over 52 = bins beyond 52 weeks. Use sums of counts for weighted rates.
 
 ## Limitations
-Three month-end snapshots (1,390 provider-month rows) do not identify referral arrivals, clearance, individual waiting time or causes. Provider aggregation is not substituted for the official commissioner-based national/region statistics. The same person can have multiple pathways. Missing reporting, coding changes and revisions may affect comparisons. A performance dashboard does not establish intervention impact. Source files can be revised; verify manifest digests on rerun. AI assistance used for implementation; review code and findings before interview use.
+Three month-end snapshots (1,390 provider-month rows) do not identify referral arrivals, clearance, individual waiting time or causes. Provider aggregation is not substituted for the official commissioner-based national/region statistics. The same person can have multiple pathways. Missing reporting, coding changes and revisions may affect comparisons. A performance dashboard does not establish intervention impact. Source files can be revised; verify manifest digests on rerun.
