@@ -4,9 +4,7 @@
 
 Southampton's waiting list grew by **365 pathways (0.6%)**, while the number waiting over 18 weeks rose by **1,942 (8.4%)**. The total alone understates the change in the age of the backlog.
 
-[Power BI template](HealthcarePathways.pbit) · [Offline dashboard](dashboard.html) · [Southampton figures](southampton.csv) · [Model and measures](BI_model.md)
-
-![Southampton and all reporting providers, with January 2026 selected](overview.png)
+[Power BI template](HealthcarePathways.pbit) · [SQL reporting views](report.sql) · [Southampton figures](southampton.csv) · [Model and measures](BI_model.md)
 
 ## What changed?
 
@@ -30,10 +28,12 @@ Percentage-point (pp) changes use unrounded rates. The over-52-week group is par
 
 **What should an operations lead investigate?** Start with a specialty breakdown of the increase in over-18-week pathways, then examine new referrals and completed pathways separately. Check whether the services with the largest increases also have high numbers approaching 52 weeks. These snapshots cannot establish what caused the changes or which individuals moved between bands.
 
-## Open the reports
+## Power BI report
 
-- **Browser** — Download [dashboard.html](dashboard.html) using GitHub's raw file download and open it locally. Select a month or click either chart. In *Provider review*, search by name or code and export the filtered counts. The dashboard runs offline.
-- **Power BI Desktop** — Download [HealthcarePathways.pbit](HealthcarePathways.pbit) and open it in Desktop on Windows. The Power Query definitions contain the public aggregate rows. Load the model and save as a PBIX for local editing. *Southampton* shows the trust and benchmark. *Provider review* supports period and provider selections. The template has passed structural and data checks. Desktop rendering and DAX execution still need a Windows check.
+Download [HealthcarePathways.pbit](HealthcarePathways.pbit) using **Download raw file** and open it in Power BI Desktop on Windows. Load the report, then save a local copy as a PBIX. The template includes the query definitions and a snapshot of the SQL results. No database credentials are needed.
+
+**Southampton** compares RHM with all reporting providers. **Provider review** supports provider and period selections. A multi-month selection uses the latest visible month for the cards. The time series still shows each month separately.
+
 - [Provider data](provider_month.csv) · [All-provider summary](monthly_summary.csv) · [SQL queries](queries.sql) · [Source files and checksums](source_manifest.json)
 
 ## Data and definitions
@@ -58,6 +58,8 @@ python -m unittest -v
 sqlite3 analytics.sqlite < queries.sql
 ```
 
-The script downloads and checks the ten archives before writing the CSVs, SQLite database and HTML. To use local copies, pass `--raw-dir` with a directory containing Apr25.zip through Jan26.zip. If a checksum fails, verify the release against the manifest before changing the analysis. The tests also run directly on the committed outputs without downloading the archives. The preview image is a screenshot of the offline dashboard.
+The script downloads and checks the ten archives before writing the CSVs and SQLite database. To use local copies, pass `--raw-dir` with a directory containing Apr25.zip through Jan26.zip. If a checksum fails, verify the release against the manifest before changing the analysis. The tests also run directly on the committed outputs without downloading the archives.
 
-To regenerate the Power BI template, install [pbi-tools Core 1.2.0](https://pbi.tools/) and run `python build_report.py` with `pbi-tools.core` on PATH, or supply the executable via `--compiler`. See [BI_model.md](BI_model.md) for the model, checks and refresh behaviour.
+[build_report.py](build_report.py) loads the analytical CSVs into SQLite, runs [report.sql](report.sql) and packages the results in Power Query. Desktop refresh reloads this snapshot. To update the report after changing the analysis, install [pbi-tools Core 1.2.0](https://pbi.tools/) and run `python build_report.py` with `pbi-tools.core` on PATH or specify its path with `--compiler`.
+
+`python build_report.py --check` compares the template data with the SQL views and checks the page order, layout bounds and visual field references. These checks run without Power BI Desktop. Rendering and DAX results still need verification in Desktop.

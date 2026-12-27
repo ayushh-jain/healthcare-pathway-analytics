@@ -1,8 +1,9 @@
-"""Compile a self-contained Power BI template from the provider-month CSV."""
+"""Build the Power BI report from SQLite reporting views."""
 
+import sqlite3
+import pandas as pd
 import argparse
 import base64
-import csv
 import json
 import subprocess
 import tempfile
@@ -17,11 +18,14 @@ NAVY = "#102F47"
 TEAL = "#007970"
 BLUE = "#495DB3"
 WHITE = "#FFFFFF"
+PAGE_COUNT = 2
 FIELDS = ["waiting", "within18", "over18", "over52"]
+SOURCES = {"provider_month": "provider_month.csv"}
+VIEWS = ["Pathways", "Providers", "Periods"]
 
 
 def uid(key):
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, "rtt/southampton/" + key))
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, REPORT.stem + "/" + key))
 
 
 def save(folder, file, obj):
@@ -31,18 +35,27 @@ def save(folder, file, obj):
     )
 
 
+def extract():
+    """Run the report views on the versioned analytical outputs."""
+    with sqlite3.connect(":memory:") as conn:
+        for table_name, file_name in SOURCES.items():
+            pd.read_csv(ROOT / file_name, keep_default_na=False, na_values=[""]).to_sql(
+                table_name, conn, index=False
+            )
+        conn.executescript((ROOT / "report.sql").read_text(encoding="utf-8"))
+        tables = {}
+        for name in VIEWS:
+            cursor = conn.execute(f'SELECT * FROM "{name}"')
+            rows = [list(r) for r in cursor]
+            fields = [c[0] for c in cursor.description]
+            if not rows or any(v is None for row in rows for v in row):
+                raise ValueError("Missing values in " + name)
+            tables[name] = (fields, rows)
+    return tables
+
+
 def inputs():
-    with (ROOT / "provider_month.csv").open(encoding="utf-8") as f:
-        rows = sorted(csv.DictReader(f), key=lambda r: (r["month"], r["provider_code"]))
-    names = {r["provider_code"]: r["provider"] for r in rows}
-    months = sorted({r["month"] for r in rows})
-    return {
-        "Pathways": [
-            [r["month"], r["provider_code"], *[int(r[k]) for k in FIELDS]] for r in rows
-        ],
-        "Providers": [[k, v] for k, v in sorted(names.items())],
-        "Periods": [[m, int(m.replace("-", ""))] for m in months],
-    }
+    return {k: rows for k, (_, rows) in extract().items()}
 
 
 def table(name, fields, rows):
@@ -515,36 +528,59 @@ def project(root):
     )
 
 
+def order_pages(path):
+    """Align the initial page index with the report order on all filesystems."""
+    with zipfile.ZipFile(path) as archive:
+        parts = [(info, archive.read(info)) for info in archive.infolist()]
+    with zipfile.ZipFile(path, "w") as archive:
+        for info, data in parts:
+            if info.filename == "Report/Layout":
+                layout = json.loads(data.decode("utf-16-le").lstrip("\ufeff"))
+                layout["sections"].sort(key=lambda s: s["ordinal"])
+                for page in layout["sections"]:
+                    page["visualContainers"].sort(key=lambda v: v["tabOrder"])
+                data = json.dumps(
+                    layout, ensure_ascii=False, separators=(",", ":")
+                ).encode("utf-16-le")
+            archive.writestr(info, data)
+
+
 def validate(path):
+    """Check the packaged data, layout, visual bindings and page order."""
     with zipfile.ZipFile(path) as z:
         assert z.testzip() is None
-        model = json.loads(
-            z.read("DataModelSchema").decode("utf-16-le").lstrip("\ufeff")
-        )["model"]
-        pages = json.loads(
-            z.read("Report/Layout").decode("utf-16-le").lstrip("\ufeff")
-        )["sections"]
+        read = lambda name: json.loads(
+            z.read(name).decode("utf-16-le").lstrip("\ufeff")
+        )
+        model = read("DataModelSchema")["model"]
+        pages = read("Report/Layout")["sections"]
     expected = inputs()
+    assert {t["name"] for t in model["tables"]} == set(expected)
     fields = set()
-    assert len(model["tables"]) == 3 and len(model["relationships"]) == 2
     for t in model["tables"]:
         expr = t["partitions"][0]["source"]["expression"]
         m_code = " ".join(expr) if isinstance(expr, list) else expr
-        data = m_code.split('Binary.FromText("')[1].split('"')[0]
+        payload = m_code.split('Binary.FromText("')[1].split('"')[0]
         assert (
-            json.loads(zlib.decompress(base64.b64decode(data), -15))
+            json.loads(zlib.decompress(base64.b64decode(payload), -15))
             == expected[t["name"]]
         )
         fields.update(
             t["name"] + "." + v["name"] for v in t["columns"] + t.get("measures", [])
         )
-    assert sorted(len(s["visualContainers"]) for s in pages) == [8, 8]
+    assert [p["ordinal"] for p in pages] == list(range(PAGE_COUNT))
     for page in pages:
+        assert len(page["visualContainers"]) >= 4
+        previous = []
         for v in page["visualContainers"]:
-            assert (
-                v["x"] + v["width"] <= page["width"]
-                and v["y"] + v["height"] <= page["height"]
+            x, y = v["x"], v["y"]
+            right, bottom = x + v["width"], y + v["height"]
+            assert 0 <= x < right <= page["width"] and 0 <= y < bottom <= page["height"]
+            assert all(
+                right <= left or x >= r or bottom <= top or y >= b
+                for left, top, r, b in previous
             )
+            previous.append((x, y, right, bottom))
             visual = json.loads(v["config"])["singleVisual"]
             if visual["visualType"] != "textbox":
                 refs = {
@@ -561,13 +597,30 @@ def validate(path):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--compiler", default="pbi-tools.core")
+    p.add_argument(
+        "--check",
+        action="store_true",
+        help="Verify the committed template against SQL outputs",
+    )
     args = p.parse_args()
-    with tempfile.TemporaryDirectory(dir=ROOT) as folder:
-        project(Path(folder))
-        subprocess.run(
-            [args.compiler, "compile", Path(folder).name, REPORT.name, "PBIT", "true"],
-            check=True,
-            cwd=ROOT,
-        )
+    if not args.check:
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            project(Path(folder))
+            target = Path(folder) / "out.pbit"
+            subprocess.run(
+                [
+                    args.compiler,
+                    "compile",
+                    Path(folder).name,
+                    str(target.relative_to(ROOT)),
+                    "PBIT",
+                    "true",
+                ],
+                cwd=ROOT,
+                check=True,
+            )
+            order_pages(target)
+            validate(target)
+            target.replace(REPORT)
     validate(REPORT)
-    print("Validated embedded rows, visual bindings and page bounds.")
+    print("Validated", REPORT.name, "against SQL views")

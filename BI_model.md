@@ -1,6 +1,6 @@
 # Power BI model and validation
 
-[HealthcarePathways.pbit](HealthcarePathways.pbit) contains two report pages, three import tables and 16 measures. The [builder](build_report.py) creates the Power Query definitions, relationships, DAX and visuals from [provider_month.csv](provider_month.csv). The report covers April 2025 to January 2026.
+[HealthcarePathways.pbit](HealthcarePathways.pbit) contains two report pages, three import tables and 16 measures. The [builder](build_report.py) creates the Power Query definitions, relationships, DAX and visuals using [SQLite reporting views](report.sql) over [provider_month.csv](provider_month.csv). The report covers April 2025 to January 2026.
 
 ## Tables and relationships
 

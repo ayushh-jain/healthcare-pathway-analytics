@@ -120,9 +120,7 @@ def main(raw_dir):
         df.provider_code.nunique(),
         (df.waiting == 0).sum(),
     )
-    from dashboard_builder import build_dashboard
 
-    build_dashboard(ROOT, df, comp)
 
 
 if __name__ == "__main__":
