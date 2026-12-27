@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elective waiting times | Southampton</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#102f47;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1440px;margin:auto;padding:24px 34px}header,.row,.legend,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{background:#102f47;color:white;padding:22px 28px;border-radius:15px}header p{color:#d4e1ec;margin-top:4px}header small{color:#8ce2d3}
+small{letter-spacing:1.85px;font-weight:750;font-size:11px;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1{font:650 clamp(24px,2.4vw,36px)/1.35 system-ui;letter-spacing:-1px}h2{font-size:20px;letter-spacing:-.35px}
+h3{font-size:17px}p,footer{color:#516979}button,select,input{padding:9px 14px;font:inherit;border-radius:8px;background:white;border:1px solid #bfd0d7;color:inherit}button,select{cursor:pointer;font-weight:600}
+nav{padding:4px;border-radius:10px;background:#203f55;display:flex}nav button{background:none;border:0;color:#deeff6;font-size:14px}nav button[aria-pressed=true]{background:white;color:#102f47}
+.row{margin:16px 0}label{display:flex;align-items:center;gap:12px;font-weight:650;font-size:14px}
+.cards,.charts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+article,.panel{background:white;border:1px solid #dae4ea;border-radius:13px;padding:17px 21px}
+article span{font-weight:600;color:#486373;font-size:14px}strong{display:block;font-size:34px;letter-spacing:-1.1px;margin:3px 0}
+article p,.panel p{font-size:14px}.charts{grid-template-columns:1fr 1fr}.legend{font-size:13px;justify-content:flex-start;gap:20px;color:#3f596d;margin-top:13px}
+.legend span:before{content:"";display:inline-block;width:22px;border-top:3px solid #007b73;margin:0 6px 3px 0}.legend span+span:before{border-top:3px dashed #5661b7}
+svg{display:block;width:100%;margin:6px auto 1px;overflow:visible}svg text{font:12px system-ui,sans-serif;fill:#516979}
+.note{padding:14px 22px;border-left:4px solid #007b73;background:#deeeef;border-radius:0 10px 10px 0;font-size:15px}
+footer{font-size:12px;margin-top:15px}.warn{color:#ac461b}.good{color:#00716a}.controls{margin-bottom:16px;justify-content:flex-start}
+input{width:min(340px,100%)}.wrap{max-height:475px;overflow:auto}table{border-collapse:collapse;width:100%}th,td{padding:10px;border-bottom:1px solid #dee6ec;font-size:13px;text-align:right}
+th{background:#eaf2f4;position:sticky;top:0;white-space:nowrap}td:nth-child(-n+2),th:nth-child(-n+2){text-align:left}tr:hover td{background:#eefaf9}tr.rhm{background:#daf4ed}
+@media(max-width:900px){.cards{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}main{padding:14px}.panel,article{padding:14px}.row{align-items:start}strong{font-size:28px}}
+@media(max-width:525px){.cards{gap:7px}header{padding:16px}nav button{padding:8px}article span,article p{font-size:12px}strong{font-size:23px}}
+@media print{main{padding:0}nav,button{display:none}body{print-color-adjust:exact} .charts{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><main>
+<header><div><small>NHS England &nbsp; / &nbsp; Referral to treatment</small>
+<h1>Elective waiting times</h1><p>April 2025 – January 2026 &nbsp;·&nbsp; Ten month-end snapshots</p></div>
+<nav><button id="local" aria-pressed="true">Southampton</button><button id="explore" aria-pressed="false">Provider review</button></nav></header>
+<div class="row"><h2 id="heading"></h2><label>Snapshot <select id="period"></select></label></div>
+<section id="comparison"><div id="kpis" class="cards"></div>
+<div class="charts">
+<div class="panel"><h3>Within 18 weeks</h3><p id="short"></p><div class="legend"><span>Southampton</span><span>All reporting providers</span></div><div id="chart18"></div></div>
+<div class="panel"><h3>Over 52 weeks</h3><p id="long"></p><div class="legend"><span>Southampton</span><span>All reporting providers</span></div><div id="chart52"></div></div>
+</div>
+<div class="note"><b>Across the ten months</b> &nbsp; Southampton fell below the 18-week benchmark in September. Waits over 52 weeks peaked at 2,065 in October and fell to 1,529 by January, still 311 above April.</div>
+</section>
+<section id="review" hidden>
+<div class="controls"><input id="search" placeholder="Find provider name or code" aria-label="Search by provider name or code"><button id="download">Export filtered CSV</button><p id="count"></p></div>
+<div id="kpi2" class="cards"></div>
+<div class="panel"><h3>Providers by number of pathways over 18 weeks</h3><p>Counts show workload. Provider size, case mix and reporting coverage vary.</p><div class="wrap">
+<table><thead><tr><th>Code</th><th>Provider</th><th>Waiting</th><th>Within 18</th><th>Over 18</th><th>Over 52</th><th>Over 52 %</th></tr></thead><tbody id="body"></tbody></table></div></div>
+</section>
+<footer><span>Source &nbsp; NHS England · Public RTT data · Incomplete pathways, which can include multiple pathways per person</span><span>Benchmark includes RHM · Weighted by pathway count · pp = percentage points</span></footer>
+</main>
+<script type="application/json" id="dataset">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), {trend,rows}=JSON.parse($('dataset').textContent);
+const n=x=>x.toLocaleString('en-GB'), pct=x=>x.toFixed(2)+'%', delta=(x,places=0)=>(x>0?'+':'')+x.toLocaleString('en-GB',{minimumFractionDigits:places,maximumFractionDigits:places});
+const month=m=>new Date(m+'-01T12:00Z').toLocaleString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
+for (let t of trend) $('period').add(new Option(month(t.month),t.month));
+$('period').selectedIndex=trend.length-1;
+function card(label,value,sub,kind=''){
+ return '<article><span>'+label+'</span><strong>'+value+'</strong><p class="'+kind+'">'+sub+'</p></article>'
+}
+function line(key,id,index){
+ const a=trend.map(t=>t[key+'_pct_rhm']),b=trend.map(t=>t[key+'_pct_all']);
+ const step=key==='within18'?1:.5,low=Math.floor(Math.min(...a,...b)/step)*step,high=Math.ceil(Math.max(...a,...b)/step)*step;
+ const x=i=>47+54*i,y=v=>18+174*(high-v)/(high-low);
+ let s='<svg viewBox="0 0 560 229" role="img" aria-label="Monthly comparison of '+key+' rates"><rect x="'+(x(index)-16)+'" y="7" width="32" height="197" rx="5" fill="#eaf2f5"/>';
+ for(let t=low;t<=high;t+=step)s+='<text x="35" y="'+(y(t)+4)+'" text-anchor="end">'+t+'%</text><path d="M42 '+y(t)+'H552" stroke="#dee7ed"/>';
+ trend.forEach((t,i)=>s+='<text x="'+x(i)+'" y="219" text-anchor="middle">'+month(t.month).slice(0,3)+'</text>');
+ for(const [values,col,dash,label] of [[b,'#5661b7','6 4','All'],[a,'#007b73','none','Southampton']]){
+ s+='<polyline fill="none" stroke="'+col+'" stroke-width="3" stroke-dasharray="'+dash+'" points="'+values.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+ values.forEach((v,i)=>s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(index===i?6:4)+'" fill="'+col+'" stroke="white" stroke-width="1.5"><title>'+month(trend[i].month)+' · '+label+' · '+pct(v)+'</title></circle>');
+ }
+ trend.forEach((t,i)=>s+='<rect data-index="'+i+'" x="'+(x(i)-22)+'" y="4" width="44" height="219" fill="transparent" style="cursor:pointer"><title>'+month(t.month)+' · Southampton '+pct(a[i])+' · All '+pct(b[i])+'</title></rect>');
+ $(id).innerHTML=s+'</svg>';
+ $(id).onclick=e=>{let i=e.target.dataset.index;if(i!==undefined){$('period').selectedIndex=Number(i);render()}};
+}
+function compare(){
+ const i=$('period').selectedIndex,t=trend[i],a=trend[0];
+ const diff=(k,s='')=>delta(t[k]-a[k],s?2:0)+s+' vs Apr 2025';
+ $('kpis').innerHTML=card('Waiting pathways',n(t.waiting_rhm),diff('waiting_rhm'))+card('Within 18 weeks',pct(t.within18_pct_rhm),diff('within18_pct_rhm',' pp'))+card('Over 18 weeks',n(t.over18_rhm),diff('over18_rhm'))+card('Over 52 weeks',n(t.over52_rhm),diff('over52_rhm'));
+ $('short').textContent=month(t.month)+'  ·  '+pct(t.within18_pct_rhm)+' vs '+pct(t.within18_pct_all)+'  ('+delta(t.within18_gap_pp,2)+' pp)';
+ $('long').textContent=month(t.month)+'  ·  '+pct(t.over52_pct_rhm)+' vs '+pct(t.over52_pct_all)+'  ('+delta(t.over52_gap_pp,2)+' pp)';
+ line('within18','chart18',i);line('over52','chart52',i);
+}
+function filtered(){
+ const q=$('search').value.trim().toLowerCase();
+ return rows.filter(r=>r[0]===$('period').value&&(r[1]+' '+r[2]).toLowerCase().includes(q)).sort((a,b)=>b[5]-a[5]||a[1].localeCompare(b[1]));
+}
+function review(){
+ const group=filtered(),sum=k=>group.reduce((s,r)=>s+r[k],0),waiting=sum(3);
+ $('count').textContent=group.length+' providers';
+ $('kpi2').innerHTML=card('Waiting',n(waiting),'Selected providers')+card('Within 18 weeks',waiting?pct(100*sum(4)/waiting):'—','Weighted rate')+card('Over 18 weeks',n(sum(5)),'Pathways')+card('Over 52 weeks',n(sum(6)),'Pathways');
+ $('body').replaceChildren();
+ for(const r of group){let tr=$('body').insertRow(); if(r[1]==='RHM')tr.className='rhm';
+ for(const v of [r[1],r[2],n(r[3]),pct(100*r[4]/r[3]),n(r[5]),n(r[6]),pct(100*r[6]/r[3])])tr.insertCell().textContent=v;}
+}
+function render(){
+ const local=$('review').hidden;
+ $('heading').textContent=local?'University Hospital Southampton NHS Foundation Trust (RHM)':'Reporting providers';
+ if(local)compare();else review();
+}
+function show(local){
+ $('local').setAttribute('aria-pressed',local);$('explore').setAttribute('aria-pressed',!local);
+ $('comparison').hidden=!local;$('review').hidden=local;render()
+}
+$('period').onchange=render;$('search').oninput=review;$('local').onclick=()=>show(true);$('explore').onclick=()=>show(false);
+$('download').onclick=()=>{
+ const csv=[['month','provider_code','provider','waiting','within18','over18','over52'],...filtered()].map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='provider_'+$('period').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();
+</script></body></html>

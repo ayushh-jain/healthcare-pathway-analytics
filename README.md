@@ -1,45 +1,63 @@
-# Healthcare Pathway Analytics | NHS elective backlog
+# Elective waiting times at University Hospital Southampton
 
-**Portfolio case study · operational BI · Python / SQL / DAX specification**
+**April 2025 – January 2026** · NHS England referral to treatment (RTT) · Python, SQL and Power BI
 
-## Business question
-Where is elective waiting-list pressure concentrated, and how did waiting-time distribution change during Q1 2025? An operations lead needs volume-weighted KPIs, a provider prioritisation list and a traceable monthly report.
+Southampton's waiting list grew by **365 pathways (0.6%)**, while the number waiting over 18 weeks rose by **1,942 (8.4%)**. The total alone understates the change in the age of the backlog.
 
-This portfolio case study uses **public aggregate NHS England data**. It contains no patient-level records and makes no claim of operational improvements at an NHS employer.
+[Power BI template](HealthcarePathways.pbit) · [Offline dashboard](dashboard.html) · [Southampton figures](southampton.csv) · [Model and measures](BI_model.md)
 
-![Waiting-list trends and provider priorities](overview.png)
+![Southampton and all reporting providers, with January 2026 selected](overview.png)
 
-## Findings from the revised data
+## What changed?
 
-| KPI | Jan 2025 | Feb 2025 | Mar 2025 |
+The analysis compares University Hospital Southampton NHS Foundation Trust (RHM) with all providers reporting each month, including RHM. Each pathway has equal weight in the benchmark.
+
+| Measure | Apr 2025 | Jan 2026 | Change |
 |---|---:|---:|---:|
-| Incomplete pathways | 7,458,412 | 7,431,912 | 7,449,470 |
-| Within 18 weeks | 58.83% | 59.15% | 59.74% |
-| Over 18 weeks | 3,070,970 | 3,036,280 | 2,998,947 |
-| Over 52 weeks | 201,363 | 195,921 | 182,572 |
+| Southampton waiting | 62,310 | 62,675 | +365 |
+| Southampton within 18 weeks | 39,295 | 37,718 | −1,577 |
+| Southampton over 18 weeks | 23,015 | 24,957 | +1,942 |
+| Southampton over 52 weeks | 1,218 | 1,529 | +311 |
+| Southampton within 18 weeks (%) | 63.06% | 60.18% | −2.88 pp |
+| All providers within 18 weeks (%) | 59.70% | 61.38% | +1.69 pp |
+| Southampton minus benchmark | +3.37 pp | −1.20 pp | −4.57 pp |
 
-Across the reported provider extracts, the over-52-week count fell by 18,791 (9.3%) from January to March while the total waiting list was broadly stable. Manchester University NHS Foundation Trust (R0A) had 93,961 over-18-week pathways in March; Mid and South Essex (RAJ) had 87,669. These are absolute workload signals, **not quality rankings**; clinical mix, reporting scope and provider size vary. Prioritise provider-level investigation of long waiters, then review specialty, capacity and referral flows before proposing interventions.
+Percentage-point (pp) changes use unrounded rates. The over-52-week group is part of the over-18-week count.
 
-## Explore and reproduce
-- Download and open [dashboard.html](dashboard.html) locally: offline, interactive month and name filters, recalculated KPI cards, top-12 chart and CSV export. GitHub does not execute HTML previews.
-- [BI model and acceptance criteria](BI_model.md) specifies measures suitable for Power BI; no native .pbix is claimed.
-- [Provider-month table](provider_month.csv), [monthly summary](monthly_summary.csv), [SQL](queries.sql), [source manifest](source_manifest.json).
+**When did the gap reverse?** September was the first month Southampton's within-18-week rate fell below the benchmark. It stayed below through January. Reporting coverage changed from 469 providers in April to 515 in January. Restricting the benchmark to the 459 provider codes present in every month produced the same crossover month. The January gap was −1.14 pp with this fixed group.
+
+**Did the longest waits improve?** Southampton's over-52-week count rose to 2,065 in October, then fell by 536 through January. In January, 2.44% of Southampton's waiting pathways were over 52 weeks, compared with 1.91% across reporting providers.
+
+**What should an operations lead investigate?** Start with a specialty breakdown of the increase in over-18-week pathways, then examine new referrals and completed pathways separately. Check whether the services with the largest increases also have high numbers approaching 52 weeks. These snapshots cannot establish what caused the changes or which individuals moved between bands.
+
+## Open the reports
+
+- **Browser** — Download [dashboard.html](dashboard.html) using GitHub's raw file download and open it locally. Select a month or click either chart. In *Provider review*, search by name or code and export the filtered counts. The dashboard runs offline.
+- **Power BI Desktop** — Download [HealthcarePathways.pbit](HealthcarePathways.pbit) and open it in Desktop on Windows. The Power Query definitions contain the public aggregate rows. Load the model and save as a PBIX for local editing. *Southampton* shows the trust and benchmark. *Provider review* supports period and provider selections. The template has passed structural and data checks. Desktop rendering and DAX execution still need a Windows check.
+- [Provider data](provider_month.csv) · [All-provider summary](monthly_summary.csv) · [SQL queries](queries.sql) · [Source files and checksums](source_manifest.json)
+
+## Data and definitions
+
+Source — NHS England, [Consultant-led Referral to Treatment Waiting Times Data 2025–26](https://www.england.nhs.uk/statistics/statistical-work-areas/rtt-waiting-times/rtt-data-2025-26/). The study uses ten full CSV archives, including revised April–September and December data. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+1. Keep incomplete pathways (`Part_2`) and all treatment functions (`C_999`). Check uniqueness by provider and commissioner before aggregation to avoid adding overlapping subtotals.
+2. Reconcile 105 non-negative whole-number wait buckets to `Total All`. Treat empty bucket cells as zero only when that reconciliation holds.
+3. Sum the first 18 bins for within 18 weeks, the remainder for over 18 and the bins after week 52 for over 52. Aggregate to one row per provider code and month. The result contains 4,829 observations across 523 distinct codes.
+4. Divide summed counts by total incomplete pathways for the same month. Keep snapshots separate because a pathway may still be open in later months.
+
+This independent portfolio study uses public aggregates. It contains no patient records or internal NHS data. A person may have multiple pathways. Provider totals differ in scope from official commissioner-based England statistics. Case mix, reporting changes and provider size limit comparisons. The analysis does not measure the effect of a local intervention.
+
+## Run the analysis
+
+With Python 3.12 in a virtual environment, run the following from the project folder.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python analysis.py
 python -m unittest -v
 sqlite3 analytics.sqlite < queries.sql
 ```
 
-Python 3.12; the script downloads the 3 revised compressed extracts (or use --raw-dir with Jan25.zip, Feb25.zip, Mar25.zip). The SQL database is regenerated locally. Four automated tests passed locally and all three SQL statements executed.
+The script downloads and checks the ten archives before writing the CSVs, SQLite database and HTML. To use local copies, pass `--raw-dir` with a directory containing Apr25.zip through Jan26.zip. If a checksum fails, verify the release against the manifest before changing the analysis. The tests also run directly on the committed outputs without downloading the archives. The preview image is a screenshot of the offline dashboard.
 
-## Data and KPI design
-NHS England [Consultant-led RTT waiting times 2024–25](https://www.england.nhs.uk/statistics/statistical-work-areas/rtt-waiting-times/rtt-data-2024-25/), January–March 2025 revised files, released July 2025; accessed 22 December 2026. The manifest records exact download URLs and SHA-256. Source is NHS England; transformed aggregate data, not original files. No employee or patient-identifying data.
-
-The extract combines commissioner × provider × treatment function × RTT part. Filter Part_2 (incomplete) and C_999 (all-treatment-function total); do not double-count specialty subtotals or Part_2A. Select one all-specialty row per provider/commissioner key, sum nonnegative week buckets, reconcile to Total All, aggregate to provider × month. Empty bucket cells are treated as zero only when the total reconciliation passes. Within 18 weeks = first 18 bins / all waiting; over 52 = bins beyond 52 weeks. Use sums of counts for weighted rates.
-
-## Limitations
-Three month-end snapshots (1,390 provider-month rows) do not identify referral arrivals, clearance, individual waiting time or causes. Provider aggregation is not substituted for the official commissioner-based national/region statistics. The same person can have multiple pathways. Missing reporting, coding changes and revisions may affect comparisons. A performance dashboard does not establish intervention impact. Source files can be revised; verify manifest digests on rerun.
+To regenerate the Power BI template, install [pbi-tools Core 1.2.0](https://pbi.tools/) and run `python build_report.py` with `pbi-tools.core` on PATH, or supply the executable via `--compiler`. See [BI_model.md](BI_model.md) for the model, checks and refresh behaviour.

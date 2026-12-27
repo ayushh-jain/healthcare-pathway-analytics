@@ -1,26 +1,52 @@
 [
   {
-    "period": "2025-01",
-    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/07/Full-CSV-data-file-Jan25-ZIP-4M-revised.zip",
-    "raw_rows": 188436,
-    "selected_rows": 12896,
-    "waiting": 7458412,
-    "sha256": "b5073b698e33df82a87798c12fc3afe6bc683b9a8c5235e46d2b64bb1245f6f3"
+    "period": "2025-04",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/02/Full-CSV-data-file-Apr25-ZIP-4M-revised.zip",
+    "sha256": "f3c71481be0b5a38916f14aa69bbbcc61156337a47a849a251f30ef99cfacca1"
   },
   {
-    "period": "2025-02",
-    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/07/Full-CSV-data-file-Feb25-ZIP-4M-revised.zip",
-    "raw_rows": 184340,
-    "selected_rows": 12850,
-    "waiting": 7431912,
-    "sha256": "7b3b57ac8b93f063d1f2c08e705daa42595aaae87619b88f71edf6128a115d22"
+    "period": "2025-05",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/02/Full-CSV-data-file-May25-ZIP-4M-revised.zip",
+    "sha256": "ffcef0fa72e34aa6dc22c7871f3afe3c6f496b763b1f3f04d40de99971232db7"
   },
   {
-    "period": "2025-03",
-    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/07/Full-CSV-data-file-Mar25-ZIP-4M-revised.zip",
-    "raw_rows": 185101,
-    "selected_rows": 12857,
-    "waiting": 7449470,
-    "sha256": "9f2c5608ebfb11d6f07815346c365f536b2c15dcca5f59ccc71a98cb3ec6761c"
+    "period": "2025-06",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/02/Full-CSV-data-file-Jun25-ZIP-4M-revised.zip",
+    "sha256": "457b1380ec57aad1b0065fc1d6ea9ad40258484a697ee768771f33d30fca8403"
+  },
+  {
+    "period": "2025-07",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/02/Full-CSV-data-file-Jul25-ZIP-4M-revised-2.zip",
+    "sha256": "3ab19d09ce7e683c46074a3349004b73a2bd0a059e4d1b4fd46cf64a4405bdb8"
+  },
+  {
+    "period": "2025-08",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/02/Full-CSV-data-file-Aug25-ZIP-4M-revised-2.zip",
+    "sha256": "bf39a5402969ce6103e335dbfe05636cdaef552df7602c8035a79b4a58557be5"
+  },
+  {
+    "period": "2025-09",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/02/Full-CSV-data-file-Sep25-ZIP-4M-revised.zip",
+    "sha256": "acd46c7f1451f992a4ac9c73bff1e00ac5311001111b666921d44c857a301934"
+  },
+  {
+    "period": "2025-10",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/12/Full-CSV-data-file-Oct25-ZIP-4M-SrRW6y.zip",
+    "sha256": "e12eb4af906f30fa70c8de494ea8fe8a563156e3d0631e47d0df4dc0f2f41fb8"
+  },
+  {
+    "period": "2025-11",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/01/Full-CSV-data-file-Nov25-ZIP-4M-1Xmjkk.zip",
+    "sha256": "11e1d768ae2919f8c1943e30ff0354f8df71f96af188e4b99c1d9888d397dc62"
+  },
+  {
+    "period": "2025-12",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/07/Full-CSV-data-file-Dec25-ZIP-3M-revised.zip",
+    "sha256": "d8645471fd51e2d869db66bfd46d4105f7fea371bb59e3afec9e02ea9181df1e"
+  },
+  {
+    "period": "2026-01",
+    "url": "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/03/Full-CSV-data-file-Jan26-ZIP-4M-WL5BiP.zip",
+    "sha256": "392fa3583f10d2a5ee664850a54c0d60f501e83406a68a4d7617284bcf4bc465"
   }
 ]
